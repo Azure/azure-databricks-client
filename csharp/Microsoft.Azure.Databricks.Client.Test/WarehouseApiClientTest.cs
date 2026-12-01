@@ -79,6 +79,49 @@ public class WarehouseApiClientTest : ApiClientTest
     }
 
     [TestMethod]
+    public async Task TestListWithRealtimeWarehouseType()
+    {
+        // Regression test: a workspace containing a REALTIME warehouse must not break List().
+        const string expectedResponse = @"
+                {
+                  ""warehouses"": [
+                    { ""id"": ""classic-1"", ""name"": ""classic"", ""warehouse_type"": ""CLASSIC"" },
+                    { ""id"": ""pro-1"", ""name"": ""pro"", ""warehouse_type"": ""PRO"" },
+                    { ""id"": ""realtime-1"", ""name"": ""realtime"", ""warehouse_type"": ""REALTIME"" }
+                  ]
+                }
+                ";
+
+        var handler = CreateMockHandler();
+        handler
+            .SetupRequest(HttpMethod.Get, WarehouseApiUri)
+            .ReturnsResponse(HttpStatusCode.OK, expectedResponse, "application/json");
+
+        var hc = handler.CreateClient();
+        hc.BaseAddress = BaseApiUri;
+
+        using var client = new WarehouseApiClient(hc);
+        var actual = (await client.List()).ToList();
+
+        Assert.AreEqual(3, actual.Count);
+        Assert.AreEqual(WarehouseType.CLASSIC, actual[0].WarehouseType);
+        Assert.AreEqual(WarehouseType.PRO, actual[1].WarehouseType);
+        Assert.AreEqual(WarehouseType.REALTIME, actual[2].WarehouseType);
+    }
+
+    [TestMethod]
+    public void TestWarehouseTypeRealtimeRoundTrip()
+    {
+        var info = new WarehouseInfo { Id = "realtime-1", WarehouseType = WarehouseType.REALTIME };
+
+        var json = JsonSerializer.Serialize(info, Options);
+        StringAssert.Contains(json, "\"warehouse_type\":\"REALTIME\"");
+
+        var roundTripped = JsonSerializer.Deserialize<WarehouseInfo>(json, Options);
+        Assert.AreEqual(WarehouseType.REALTIME, roundTripped?.WarehouseType);
+    }
+
+    [TestMethod]
     public async Task TestGet()
     {
         string testId = "1234-567890-cited123";

@@ -156,7 +156,8 @@ namespace Microsoft.Azure.Databricks.Client.Models
         /// - "TYPE_UNSPECIFIED"
         /// - "CLASSIC"
         /// - "PRO"
-        /// If you want to use serverless compute, you must set to PRO and also set the field enable_serverless_compute to true.
+        /// - "REALTIME" (Beta; requires serverless compute and Photon)
+        /// If you want to use serverless compute, you must set to PRO or REALTIME and also set the field enable_serverless_compute to true.
         /// </remarks>
         [JsonPropertyName("warehouse_type")]
         [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -276,7 +277,8 @@ namespace Microsoft.Azure.Databricks.Client.Models
     {
         TYPE_UNSPECIFIED,
         CLASSIC,
-        PRO
+        PRO,
+        REALTIME
     }
 
     /// <summary>
