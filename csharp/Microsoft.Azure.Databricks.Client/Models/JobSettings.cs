@@ -40,6 +40,15 @@ public abstract record JobRunBaseSettings<TTaskSetting> : IJsonOnDeserialized
     [JsonPropertyName("queue")]
     public QueueSettings QueueSettings { get; set; }
 
+    /// <summary>
+    /// A list of task execution environment specifications that can be referenced by serverless tasks of this job.
+    /// An environment is required to be present for serverless tasks. For serverless notebook tasks, the environment
+    /// is accessible in the notebook environment panel. For other serverless tasks, the task environment is required
+    /// to be specified using <see cref="BaseTask.EnvironmentKey"/> in the task settings.
+    /// </summary>
+    [JsonPropertyName("environments")]
+    public List<JobEnvironment> Environments { get; set; }
+
     public void OnDeserialized()
     {
         var taskMap = this.Tasks.ToDictionary(

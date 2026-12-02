@@ -70,6 +70,13 @@ public abstract record BaseTask : HasTaskKey
     public ClusterAttributes NewCluster { get; set; }
 
     /// <summary>
+    /// The key that references an environment spec in a job (see <see cref="JobRunBaseSettings{TTaskSetting}.Environments"/>).
+    /// This field is required for Python script, Python wheel and dbt tasks when using serverless compute.
+    /// </summary>
+    [JsonPropertyName("environment_key")]
+    public string EnvironmentKey { get; set; }
+
+    /// <summary>
     /// If set, indicates that this task must run a notebook. This field may not be specified in conjunction with spark_jar_task.
     /// </summary>
     [JsonPropertyName("notebook_task")]
@@ -138,6 +145,12 @@ public abstract record BaseTask : HasTaskKey
     public BaseTask WithNewCluster(ClusterAttributes cluster)
     {
         this.NewCluster = cluster;
+        return this;
+    }
+
+    public BaseTask WithEnvironmentKey(string environmentKey)
+    {
+        this.EnvironmentKey = environmentKey;
         return this;
     }
 

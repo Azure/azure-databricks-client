@@ -2197,4 +2197,91 @@ public class JobApiClientTest : ApiClientTest
         Assert.IsNull(deserialized.Continuous);
         Assert.IsNull(deserialized.Trigger);
     }
+
+    [TestMethod]
+    public void TestJobSettingsWithEnvironmentsSerializedCorrectly()
+    {
+        var job = new JobSettings
+        {
+            Name = "Serverless job",
+            Environments = new List<JobEnvironment>
+            {
+                new()
+                {
+                    EnvironmentKey = "default",
+                    Spec = new EnvironmentSpec
+                    {
+                        EnvironmentVersion = "2",
+                        Dependencies = new List<string> { "pandas==2.2.2", "/Volumes/catalog/schema/volume/my.whl" }
+                    }
+                }
+            }
+        };
+
+        job.AddTask("python_task", new SparkPythonTask { PythonFile = "/Workspace/main.py" })
+            .WithEnvironmentKey("default");
+
+        var json = JsonSerializer.Serialize(job, Options);
+
+        var expected = @"{
+            ""tasks"": [{
+                ""task_key"": ""python_task"",
+                ""retry_on_timeout"": null,
+                ""environment_key"": ""default"",
+                ""spark_python_task"": { ""python_file"": ""/Workspace/main.py"" }
+            }],
+            ""environments"": [{
+                ""environment_key"": ""default"",
+                ""spec"": {
+                    ""environment_version"": ""2"",
+                    ""dependencies"": [""pandas==2.2.2"", ""/Volumes/catalog/schema/volume/my.whl""]
+                }
+            }],
+            ""name"": ""Serverless job"",
+            ""parameters"": [],
+            ""git_source"": null
+        }";
+        AssertJsonDeepEquals(expected, json);
+
+        var deserialized = JsonSerializer.Deserialize<JobSettings>(json, Options);
+        Assert.IsNotNull(deserialized);
+        Assert.AreEqual(1, deserialized.Environments.Count);
+        Assert.AreEqual("default", deserialized.Environments[0].EnvironmentKey);
+        Assert.AreEqual("2", deserialized.Environments[0].Spec.EnvironmentVersion);
+        CollectionAssert.AreEqual(
+            new[] { "pandas==2.2.2", "/Volumes/catalog/schema/volume/my.whl" },
+            deserialized.Environments[0].Spec.Dependencies);
+        Assert.AreEqual("default", deserialized.Tasks[0].EnvironmentKey);
+    }
+
+    [TestMethod]
+    public void TestRunSubmitSettingsWithEnvironmentsSerializedCorrectly()
+    {
+        var run = new RunSubmitSettings
+        {
+            RunName = "Serverless run",
+            Environments = new List<JobEnvironment>
+            {
+                new() { EnvironmentKey = "env", Spec = new EnvironmentSpec { EnvironmentVersion = "3" } }
+            }
+        };
+
+        run.AddTask("wheel_task", new PythonWheelTask { PackageName = "pkg", EntryPoint = "main" })
+            .WithEnvironmentKey("env");
+
+        var json = JsonSerializer.Serialize(run, Options);
+
+        var expected = @"{
+            ""tasks"": [{
+                ""task_key"": ""wheel_task"",
+                ""environment_key"": ""env"",
+                ""python_wheel_task"": { ""package_name"": ""pkg"", ""entry_point"": ""main"" }
+            }],
+            ""environments"": [{ ""environment_key"": ""env"", ""spec"": { ""environment_version"": ""3"" } }],
+            ""run_name"": ""Serverless run"",
+            ""parameters"": [],
+            ""git_source"": null
+        }";
+        AssertJsonDeepEquals(expected, json);
+    }
 }
