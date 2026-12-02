@@ -644,6 +644,82 @@ public class JobApiClientTest : ApiClientTest
     }
 
     [TestMethod]
+    public async Task TestListWithMaxLimit()
+    {
+        var apiUri = new Uri(JobsApiUri, "list");
+        var requestUri = new Uri(apiUri, "?limit=100&expand_tasks=false&offset=0");
+
+        var handler = CreateMockHandler();
+        handler
+            .SetupRequest(HttpMethod.Get, requestUri)
+            .ReturnsResponse(HttpStatusCode.OK, @"{""jobs"":[], ""has_more"": false}", "application/json")
+            .Verifiable();
+
+        var hc = handler.CreateClient();
+        hc.BaseAddress = BaseApiUri;
+
+        using var client = new JobsApiClient(hc);
+
+#pragma warning disable CS0618 // Type or member is obsolete
+        var jobs = await client.List(limit: 100);
+#pragma warning restore CS0618
+
+        Assert.AreEqual(0, jobs.Jobs.Count());
+        handler.VerifyRequest(HttpMethod.Get, requestUri, Times.Once());
+    }
+
+    [DataTestMethod]
+    [DataRow(0)]
+    [DataRow(101)]
+    public async Task TestListWithInvalidLimitThrows(int limit)
+    {
+        var handler = CreateMockHandler();
+        var hc = handler.CreateClient();
+        hc.BaseAddress = BaseApiUri;
+
+        using var client = new JobsApiClient(hc);
+
+#pragma warning disable CS0618 // Type or member is obsolete
+        await Assert.ThrowsExceptionAsync<ArgumentOutOfRangeException>(() => client.List(limit: limit));
+#pragma warning restore CS0618
+    }
+
+    [DataTestMethod]
+    [DataRow(0)]
+    [DataRow(101)]
+    public void TestListPageableWithInvalidPageSizeThrows(int pageSize)
+    {
+        var handler = CreateMockHandler();
+        var hc = handler.CreateClient();
+        hc.BaseAddress = BaseApiUri;
+
+        using var client = new JobsApiClient(hc);
+
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() => client.ListPageable(pageSize: pageSize));
+    }
+
+    [TestMethod]
+    public async Task TestListPageableWithMaxPageSize()
+    {
+        var apiUri = new Uri(JobsApiUri, "list");
+        var requestUri = new Uri(apiUri, "?limit=100&expand_tasks=false");
+
+        var handler = CreateMockHandler();
+        handler
+            .SetupRequest(HttpMethod.Get, requestUri)
+            .ReturnsResponse(HttpStatusCode.OK, @"{""jobs"":[{""job_id"": 1}], ""has_more"": false}", "application/json")
+            .Verifiable();
+
+        var hc = handler.CreateClient();
+        hc.BaseAddress = BaseApiUri;
+
+        using var client = new JobsApiClient(hc);
+
+        Assert.AreEqual(1, await client.ListPageable(pageSize: 100).CountAsync());
+        handler.VerifyRequest(HttpMethod.Get, requestUri, Times.Once());
+    }
+
+    [TestMethod]
     public async Task TestListPageable()
     {
         var apiUri = new Uri(JobsApiUri, "list");

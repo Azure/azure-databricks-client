@@ -58,9 +58,9 @@ public class JobsApiClient : ApiClient, IJobsApi
     public async Task<JobList> List(int limit = 20, int offset = 0, string name = default, bool expandTasks = false,
         CancellationToken cancellationToken = default)
     {
-        if (limit < 1 || limit > 25)
+        if (limit < 1 || limit > 100)
         {
-            throw new ArgumentOutOfRangeException(nameof(limit), "limit must be between 1 and 25");
+            throw new ArgumentOutOfRangeException(nameof(limit), "limit must be between 1 and 100");
         }
 
         if (offset < 0)
@@ -82,9 +82,9 @@ public class JobsApiClient : ApiClient, IJobsApi
 
     public global::Azure.AsyncPageable<Job> ListPageable(int pageSize = 20, string name = null, bool expandTasks = false, CancellationToken cancellationToken = default)
     {
-        if (pageSize < 1 || pageSize > 25)
+        if (pageSize < 1 || pageSize > 100)
         {
-            throw new ArgumentOutOfRangeException(nameof(pageSize), "pageSize must be between 1 and 25");
+            throw new ArgumentOutOfRangeException(nameof(pageSize), "pageSize must be between 1 and 100");
         }
 
         return new AsyncPageable<Job>(async (nextPageToken) =>
