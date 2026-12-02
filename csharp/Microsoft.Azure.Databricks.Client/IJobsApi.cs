@@ -21,7 +21,7 @@ public interface IJobsApi : IDisposable
     /// <summary>
     /// Lists all jobs.
     /// </summary>
-    /// <param name="limit">The number of jobs to return. This value must be greater than 0 and less or equal to 25. The default value is 20.</param>
+    /// <param name="limit">The number of jobs to return. This value must be greater than 0 and less or equal to 100. The default value is 20.</param>
     /// <param name="offset">The offset of the first job to return, relative to the most recently created job.</param>
     /// <param name="name">A filter on the list based on the exact (case insensitive) job name.</param>
     /// <param name="expandTasks">Whether to include task and cluster details in the response.</param>
@@ -32,6 +32,9 @@ public interface IJobsApi : IDisposable
     /// <summary>
     /// List all jobs.
     /// </summary>
+    /// <param name="pageSize">The number of jobs to return per page. This value must be greater than 0 and less or equal to 100. The default value is 20.</param>
+    /// <param name="name">A filter on the list based on the exact (case insensitive) job name.</param>
+    /// <param name="expandTasks">Whether to include task and cluster details in the response.</param>
     global::Azure.AsyncPageable<Job> ListPageable(int pageSize = 20, string name = default, bool expandTasks = false,
         CancellationToken cancellationToken = default);
 
