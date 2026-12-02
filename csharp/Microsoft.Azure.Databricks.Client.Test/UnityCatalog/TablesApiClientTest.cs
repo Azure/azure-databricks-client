@@ -1,6 +1,8 @@
 ﻿using Microsoft.Azure.Databricks.Client.Models.UnityCatalog;
 using Microsoft.Azure.Databricks.Client.UnityCatalog;
+
 using Moq.Contrib.HttpClient;
+
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -320,5 +322,19 @@ public class TablesApiClientTest : UnityCatalogApiClientTest
         handler.VerifyRequest(
             HttpMethod.Delete,
             requestUri);
+    }
+
+    [DataTestMethod]
+    [DataRow("VARIANT", DataType.VARIANT)]
+    [DataRow("GEOMETRY", DataType.GEOMETRY)]
+    [DataRow("GEOGRAPHY", DataType.GEOGRAPHY)]
+    public void TestColumnTypeNameDeserialization(string typeName, DataType expected)
+    {
+        var json = $@"{{ ""name"": ""col"", ""type_name"": ""{typeName}"" }}";
+
+        var column = JsonSerializer.Deserialize<Column>(json, Options);
+
+        Assert.AreEqual(expected, column!.TypeName);
+        StringAssert.Contains(JsonSerializer.Serialize(column, Options), $@"""type_name"":""{typeName}""");
     }
 }
