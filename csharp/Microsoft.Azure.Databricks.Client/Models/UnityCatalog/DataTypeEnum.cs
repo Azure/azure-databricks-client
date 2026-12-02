@@ -22,5 +22,8 @@ public enum DataType
     CHAR,
     NULL,
     USER_DEFINED_TYPE,
-    TABLE_TYPE
+    TABLE_TYPE,
+    VARIANT,
+    GEOMETRY,
+    GEOGRAPHY
 }

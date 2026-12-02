@@ -321,4 +321,18 @@ public class TablesApiClientTest : UnityCatalogApiClientTest
             HttpMethod.Delete,
             requestUri);
     }
+
+    [DataTestMethod]
+    [DataRow("VARIANT", DataType.VARIANT)]
+    [DataRow("GEOMETRY", DataType.GEOMETRY)]
+    [DataRow("GEOGRAPHY", DataType.GEOGRAPHY)]
+    public void TestColumnTypeNameDeserialization(string typeName, DataType expected)
+    {
+        var json = $@"{{ ""name"": ""col"", ""type_name"": ""{typeName}"" }}";
+
+        var column = JsonSerializer.Deserialize<Column>(json, Options);
+
+        Assert.AreEqual(expected, column!.TypeName);
+        StringAssert.Contains(JsonSerializer.Serialize(column, Options), $@"""type_name"":""{typeName}""");
+    }
 }
